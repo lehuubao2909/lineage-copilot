@@ -1,0 +1,11 @@
+--- a/dbt/jaffle_shop/models/orders.sql
++++ b/dbt/jaffle_shop/models/orders.sql
+@@ -43,7 +43,7 @@
+ 
+         {% endfor -%}
+ 
+-        order_payments.total_amount as amount
++        order_payments.total_amount as order_amount
+ 
+     from orders
+ 

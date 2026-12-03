@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "lineage-copilot": {
+      "command": "uv",
+      "args": ["run", "lineage-copilot", "mcp", "--store", "data/lineage.rl"]
+    }
+  }
+}

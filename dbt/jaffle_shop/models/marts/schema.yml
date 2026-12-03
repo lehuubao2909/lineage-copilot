@@ -1,0 +1,72 @@
+# Demo marts (added by lineage-copilot, not part of upstream jaffle_shop).
+version: 2
+
+models:
+  - name: revenue_daily
+    description: Daily revenue split by payment method, one row per order date.
+    columns:
+      - name: order_date
+        description: Calendar date (UTC) of the orders
+        tests: [unique, not_null]
+      - name: order_count
+        description: Number of orders placed that day
+      - name: total_revenue
+        description: Total revenue (AUD) of all orders that day
+        tests: [not_null]
+      - name: credit_card_revenue
+        description: Revenue (AUD) paid by credit card
+      - name: coupon_revenue
+        description: Revenue (AUD) paid by coupon
+      - name: other_revenue
+        description: Revenue (AUD) paid by bank transfer or gift card
+      - name: returned_revenue
+        description: Revenue (AUD) of orders later returned
+
+  - name: revenue_monthly
+    description: Monthly revenue KPIs consumed by the board KPI deck.
+    columns:
+      - name: revenue_month
+        description: First day of the revenue month
+        tests: [unique, not_null]
+      - name: order_count
+        description: Orders placed in the month
+      - name: revenue
+        description: Gross revenue (AUD) in the month
+      - name: net_revenue
+        description: Revenue (AUD) excluding returned orders
+      - name: coupon_share
+        description: Share of revenue paid with coupons (0-1)
+
+  - name: customer_segments
+    description: Customer value segments based on lifetime value.
+    columns:
+      - name: customer_id
+        description: Unique identifier for a customer
+        tests: [unique, not_null]
+      - name: customer_lifetime_value
+        description: Total amount (AUD) a customer has spent
+      - name: number_of_orders
+        description: Count of orders the customer placed
+      - name: value_segment
+        description: Value tier (high_value, mid_value, low_value, no_purchase)
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['high_value', 'mid_value', 'low_value', 'no_purchase']
+      - name: avg_order_value
+        description: Average order value (AUD)
+
+  - name: crm_customer_export
+    description: Customer feed pushed to the CRM by reverse-ETL. Contains PII.
+    columns:
+      - name: customer_id
+        description: Unique identifier for a customer
+        tests: [unique, not_null]
+      - name: full_name
+        description: Customer full name (first + last). PII.
+      - name: value_segment
+        description: Value tier from customer_segments
+      - name: number_of_orders
+        description: Count of orders the customer placed
+      - name: last_order_date
+        description: Date (UTC) of the customer's most recent order

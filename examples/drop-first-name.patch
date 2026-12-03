@@ -1,0 +1,10 @@
+--- a/dbt/jaffle_shop/models/customers.sql
++++ b/dbt/jaffle_shop/models/customers.sql
+@@ -49,7 +49,6 @@
+ 
+     select
+         customers.customer_id,
+-        customers.first_name,
+         customers.last_name,
+         customer_orders.first_order,
+         customer_orders.most_recent_order,

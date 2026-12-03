@@ -1,0 +1,23 @@
+# Python / uv
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Secrets
+.env
+
+# dbt outputs (keep manifest + catalog so ingest runs without running dbt)
+dbt/jaffle_shop/dbt-artifacts/*
+!dbt/jaffle_shop/dbt-artifacts/manifest.json
+!dbt/jaffle_shop/dbt-artifacts/catalog.json
+dbt/jaffle_shop/logs/
+dbt/jaffle_shop/*.duckdb
+dbt/jaffle_shop/*.duckdb.wal
+logs/
+
+# Spike scratch store (the real store data/lineage.rl IS committed)
+data/spike.rl
+
+# MCP config for Claude Code is part of the project (overrides a global ignore)
+!.mcp.json

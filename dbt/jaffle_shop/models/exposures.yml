@@ -1,0 +1,51 @@
+# Demo dashboards/reports (added by lineage-copilot, not part of upstream jaffle_shop).
+# Exposures are dbt's native way to declare downstream consumers.
+version: 2
+
+exposures:
+  - name: revenue_dashboard
+    label: Revenue Dashboard
+    type: dashboard
+    maturity: high
+    url: https://bi.example.com/dashboards/revenue
+    description: Daily revenue by payment method, used by finance leadership.
+    depends_on:
+      - ref('revenue_daily')
+    owner:
+      name: finance-analytics
+      email: finance-analytics@example.com
+
+  - name: customer_ltv_report
+    label: Customer LTV Report
+    type: analysis
+    maturity: medium
+    url: https://bi.example.com/reports/customer-ltv
+    description: Customer lifetime value and order frequency for the growth team.
+    depends_on:
+      - ref('customer_segments')
+    owner:
+      name: growth-analytics
+      email: growth-analytics@example.com
+
+  - name: crm_customer_sync
+    label: CRM Customer Sync
+    type: application
+    maturity: high
+    description: Reverse-ETL job pushing customer names, segments and order counts to the CRM.
+    depends_on:
+      - ref('crm_customer_export')
+    owner:
+      name: marketing-ops
+      email: marketing-ops@example.com
+
+  - name: board_kpi_deck
+    label: Board KPI Deck
+    type: dashboard
+    maturity: high
+    url: https://bi.example.com/dashboards/board-kpis
+    description: Monthly revenue and net revenue shown to the board every quarter.
+    depends_on:
+      - ref('revenue_monthly')
+    owner:
+      name: exec-reporting
+      email: exec-reporting@example.com

@@ -1,0 +1,58 @@
+name: 'jaffle_shop'
+
+config-version: 2
+version: '0.1'
+
+profile: 'jaffle_shop'
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+analysis-paths: ["analysis"]
+macro-paths: ["macros"]
+
+target-path: "dbt-artifacts"
+clean-targets:
+    - "dbt-artifacts"
+    - "dbt_modules"
+    - "logs"
+
+require-dbt-version: [">=1.11.0", "<2.0.0"]
+
+seeds: 
+  +docs:
+    node_color: '#cd7f32'
+
+models:
+  jaffle_shop:
+    +materialized: table
+    # Demo ownership metadata (added by lineage-copilot, not part of upstream jaffle_shop)
+    +meta:
+      owner: analytics-engineering
+    customers:
+      +meta:
+        owner: growth-analytics
+    orders:
+      +meta:
+        owner: finance-analytics
+    marts:
+      revenue_daily:
+        +meta:
+          owner: finance-analytics
+      revenue_monthly:
+        +meta:
+          owner: finance-analytics
+      customer_segments:
+        +meta:
+          owner: growth-analytics
+      crm_customer_export:
+        +meta:
+          owner: marketing-ops
+    staging:
+      +meta:
+        owner: data-platform
+      +materialized: view
+      +docs:
+        node_color: 'silver'
+    +docs:
+      node_color: 'gold'
