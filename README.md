@@ -1,8 +1,8 @@
 # Lineage Copilot
 
-**Change a dbt column → see what breaks, why, and who to tell.** Column-level lineage of a dbt project lives in one Relate graph file. A Claude agent, a PR-diff checker, a Streamlit graph view and an MCP server all answer from paths in that graph — every claim cites the chain of edges behind it.
+**Change a dbt column → see what breaks, why, and who to tell.** Column-level lineage of a dbt project lives in one Relate graph file. A Claude agent, a PR-diff checker, a web graph view and an MCP server all answer from paths in that graph — every claim cites the chain of edges behind it.
 
-![Impact explorer: orders.amount flows into 5 columns, 3 tables, 2 dashboards and 2 owners](docs/screenshots/01-impact-explorer.png)
+![Impact: orders.amount flows into 5 columns, 3 tables, 2 dashboards and 2 owners; pan/zoom graph with the SQL on every hop](docs/screenshots/01-impact-explorer.png)
 
 ## Use case
 
@@ -19,7 +19,7 @@ dbt's own docs stop at model-level lineage. Lineage Copilot parses every model's
 | Surface | Command | What you get |
 |---|---|---|
 | PR check | `lineage-copilot pr-impact --diff my.patch` | Markdown report for a PR comment: dropped / renamed / changed columns, risk, dashboards, owners, a suggested fix |
-| Graph UI | `lineage-copilot ui` | Search → impact or root-cause graph (neo4j-viz), PR-diff tab, chat tab |
+| Web UI | `lineage-copilot ui` | Search → impact or root-cause graph with the SQL on every hop, PR check, Ask (FastAPI + plain JS, no build step) |
 | Agent | `lineage-copilot ask "…"` | Claude walks the graph with 7 tools and answers with cited chains (offline fallback without a key) |
 | MCP | `lineage-copilot mcp` / `.mcp.json` | The same 7 tools for Claude Code, Cursor or any MCP host |
 
@@ -59,7 +59,7 @@ Relate features the project relies on:
 - **Hybrid retrieval for `resolve`.** Exact id, full-text index and vector index (`SEARCH … VECTOR INDEX`) results are fused. "order amount" or "board deck" find `orders.amount` or `board_kpi_deck` without exact names.
 - **`EXISTS {}` subqueries** to tell whether a dashboard reads the changed column or only its table.
 - **`next_hop`**: one real edge at a time, ranked by relevance to the agent's goal. The agent walks the graph instead of guessing ids.
-- Every tool returns the Cypher it ran. The UI shows it under each panel, so judges can paste it into the `relate` CLI.
+- Every tool returns the Cypher it ran. The UI shows it next to the graph (Cypher button), so judges can paste it into the `relate` CLI.
 
 ## Setup and run
 
@@ -67,7 +67,7 @@ Requirements: macOS or Linux, [uv](https://docs.astral.sh/uv/), Python 3.12+ (uv
 
 ```bash
 git clone <this repo> && cd lineage-copilot
-uv sync                       # installs relate-db, sqlglot, streamlit, anthropic, mcp…
+uv sync                       # installs relate-db, sqlglot, fastapi, anthropic, mcp…
 ```
 
 **1. PR impact report (no key, < 1 s):**
@@ -76,7 +76,7 @@ uv run lineage-copilot pr-impact --diff examples/rename-amount.patch
 uv run lineage-copilot pr-impact --diff examples/drop-first-name.patch
 ```
 
-**2. Graph UI** — http://localhost:8501 (localhost only):
+**2. Web UI** — http://localhost:8501 (localhost only):
 ```bash
 uv run lineage-copilot ui
 ```
@@ -88,7 +88,7 @@ cp .env.example .env          # then put your key in ANTHROPIC_API_KEY
 uv run --env-file .env lineage-copilot ask -v "What breaks if I rename stg_payments.amount?"
 uv run lineage-copilot ask --offline "Who should I tell before dropping customers.first_name?"
 ```
-For the UI's Ask tab, start the UI with the key too: `uv run --env-file .env lineage-copilot ui`.
+For the UI's Ask screen, start the UI with the key too: `uv run --env-file .env lineage-copilot ui`.
 
 **4. Use it from Claude Code (MCP):** open Claude Code in this folder. `.mcp.json` registers the `lineage-copilot` server (stdio). Then ask "what breaks if I drop orders.amount?".
 
@@ -97,13 +97,13 @@ For the UI's Ask tab, start the UI with the key too: `uv run --env-file .env lin
 uv run lineage-copilot ingest  # dbt/jaffle_shop/dbt-artifacts → data/lineage.rl
 ```
 
-**Tests:** `uv run pytest` (113 tests: SQL lineage extraction, graph tools, PR-diff parsing/hardening, agent loop with a stub client, MCP over stdio, CLI, Streamlit AppTest).
+**Tests:** `uv run pytest` (119 tests: SQL lineage extraction, graph tools, PR-diff parsing/hardening, agent loop with a stub client, MCP over stdio, CLI, web API via FastAPI TestClient).
 
 ### LLM provider, model and key
 
 - Provider: **Anthropic**. Model: **`claude-opus-5-5`** by default; override it with `LINEAGE_COPILOT_MODEL`.
 - Key: set **`ANTHROPIC_API_KEY`** in `.env` (copy `.env.example`) or in your shell. No key ships in this repo.
-- Only `ask` and the UI's Ask tab call Claude. `pr-impact`, the impact explorer and the MCP server never call an LLM.
+- Only `ask` and the UI's Ask screen call Claude. `pr-impact`, the impact explorer and the MCP server never call an LLM.
 - Without a key, Ask falls back to an offline fixed plan (`resolve` → `impact`/`root_cause` → `who_to_notify`) over the same graph. The answer is labelled "Offline mode".
 
 ## Where the data lives
@@ -138,7 +138,7 @@ graph LR
   W --> T[7 lineage tools<br/>resolve · describe · impact · root_cause · path · who_to_notify · next_hop]
   T --> A[Claude agent loop]
   T --> P[pr-impact report]
-  T --> U[Streamlit UI + neo4j-viz]
+  T --> U[Web UI<br/>FastAPI + SVG graph]
   T --> X[MCP server stdio]
 ```
 
@@ -155,7 +155,8 @@ Relate connections are thread-affine, so one worker thread owns the store, and t
 
 - Code: Apache-2.0 ([LICENSE](LICENSE)).
 - Demo dbt project derived from [dbt-labs/jaffle_shop_duckdb](https://github.com/dbt-labs/jaffle_shop_duckdb) (Apache-2.0; its LICENSE is kept in `dbt/jaffle_shop/`).
-- Libraries: [Relate](https://github.com/relatedb/relate) (`relate-db`), sqlglot, dbt-core / dbt-duckdb, sentence-transformers (all-MiniLM-L6-v2), neo4j-viz, Streamlit, Anthropic Python SDK, MCP Python SDK.
+- Libraries: [Relate](https://github.com/relatedb/relate) (`relate-db`), sqlglot, dbt-core / dbt-duckdb, sentence-transformers (all-MiniLM-L6-v2), FastAPI, Uvicorn, Anthropic Python SDK, MCP Python SDK.
+- UI assets loaded from CDNs: [Lucide](https://lucide.dev) icons (ISC), [Inter](https://rsms.me/inter/) font (OFL). The UI still works offline with system fonts; icons then don't show.
 - Not affiliated with or endorsed by Neo4j.
 
 ## AI use statement

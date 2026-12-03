@@ -11,12 +11,13 @@ dependencies = [
     "anthropic>=2.16.0",
     "dbt-core>=1.12.8",
     "dbt-duckdb>=1.11.1",
+    "fastapi>=0.115",
     "mcp>=2.3.0",
-    "neo4j-viz>=1.14.0",
     "relate-db>=1.5.0",
     "sentence-transformers>=6.3.0",
     "sqlglot>=30.36.0",
-    "streamlit>=1.68.0,<1.69",  # components.v1.html is deprecated after 1.68
+    # components.v1.html is deprecated after 1.68
+    "uvicorn>=0.30",
 ]
 
 [project.scripts]
@@ -28,5 +29,6 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
+    "httpx>=0.29.0",
     "pytest>=9.2.0",
 ]

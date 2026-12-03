@@ -1,0 +1,41 @@
+/* Design tokens. Bộ mặt: Clean (P13) — white sidebar, flat cards, Inter.
+   Brand accent lives in ONE place: --primary (indigo). Change it here to rebrand. */
+:root {
+  color-scheme: light;
+  --app-font: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --primary: #4f46e5;
+  --primary-hover: color-mix(in oklab, var(--primary) 85%, var(--background));
+  --primary-foreground: #ffffff;
+  --primary-light: color-mix(in srgb, var(--primary) 7%, transparent);
+
+  --background: #f4f4f6;   /* page, never white */
+  --surface: #ffffff;      /* cards, header, inputs */
+  --foreground: #2c2c2c;
+  --muted: #707070;
+  --border: #ededf0;       /* hairline around cards */
+  --border-strong: #e4e4e7; /* inputs, outline buttons, dividers */
+  --item-hover: #f4f4f6;
+  --secondary: #e7e8ec;
+  --secondary-hover: #dbdce2;
+  --button-hover: #f1f1f3;       /* outline button on a card */
+  --button-hover-page: #ececef;  /* outline button straight on the page (not the border colour) */
+  --ring-focus: color-mix(in srgb, var(--primary) 12%, transparent);
+  --elevation-card: 0 1px 2px 0 rgb(0 0 0 / 0.04), 0 2px 8px -2px rgb(0 0 0 / 0.06);
+  --elevation-popover: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --radius: 12px;
+
+  /* Meaning colours (badge = light bg + -700 text). */
+  --error-bg: #fef2f2; --error-border: #ffc9c9; --error-strong: #c10007;
+  --success-bg: #ecfdf5; --success: #007a55;
+  --warning-bg: #fffbeb; --warning: #bb4d00; --warning-border: #fde3a7;
+  --neutral-bg: #f4f4f5; --neutral: #52525c;
+
+  /* Node / category colours: one hue per kind of thing in the lineage graph. */
+  --node-column: var(--primary);
+  --node-table: #7c3aed;
+  --node-dash: #c2410c;
+  --node-owner: #0f766e;
+  --node-source: #71717a;
+}

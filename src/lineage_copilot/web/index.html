@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lineage Copilot</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3Ccircle cx='11' cy='9' r='3' fill='none' stroke='white' stroke-width='2'/%3E%3Ccircle cx='21' cy='9' r='3' fill='none' stroke='white' stroke-width='2'/%3E%3Ccircle cx='16' cy='23' r='3' fill='none' stroke='white' stroke-width='2'/%3E%3Cpath d='M11 12v1a3 3 0 0 0 3 3h4a3 3 0 0 0 3-3v-1M16 16v4' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="/static/tokens.css">
+  <link rel="stylesheet" href="/static/app.css">
+  <link rel="stylesheet" href="/static/views.css">
+</head>
+<body>
+<div class="shell">
+  <div class="overlay" data-close-menu></div>
+  <aside class="sidebar" aria-label="Sidebar">
+    <div class="brand"><span class="brand-mark"><i data-lucide="git-fork"></i></span>Lineage Copilot</div>
+    <nav class="nav" aria-label="Main">
+      <a href="#/impact" data-route="impact"><i data-lucide="waypoints"></i>Impact</a>
+      <a href="#/pr" data-route="pr"><i data-lucide="git-pull-request"></i>PR check</a>
+      <a href="#/ask" data-route="ask"><i data-lucide="message-square-text"></i>Ask</a>
+    </nav>
+    <div class="store-info">
+      <div class="mono" style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500"><i data-lucide="database" style="color:var(--muted)"></i><span id="store-path">data/lineage.rl</span></div>
+      <p id="store-counts">Relate · read-only</p>
+      <p id="model-line" style="display:flex;align-items:center;gap:6px"><span class="dot"></span><span>Claude</span></p>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button type="button" class="icon-btn menu-btn" data-open-menu aria-label="Open menu"><i data-lucide="menu"></i></button>
+      <div data-view-only="impact" style="display:flex;align-items:center;gap:12px;flex:1;min-width:0">
+        <div class="search">
+          <label class="sr-only" for="search">Find a column, table or dashboard</label>
+          <input id="search" class="input" type="text" autocomplete="off" spellcheck="false"
+                 placeholder="Find a column, table or dashboard" role="combobox" aria-expanded="false" aria-controls="matches">
+          <div id="matches" class="matches" role="listbox" hidden></div>
+        </div>
+        <div class="segmented" role="tablist" aria-label="Direction" id="direction">
+          <button type="button" role="tab" aria-selected="true" data-dir="impact">What breaks</button>
+          <button type="button" role="tab" aria-selected="false" data-dir="root">Where it comes from</button>
+        </div>
+      </div>
+      <h1 data-view-only="pr" style="flex:1">PR check</h1>
+      <h1 data-view-only="ask" style="flex:1">Ask</h1>
+    </header>
+
+    <main class="content">
+      <section id="view-impact" data-view-only="impact" aria-live="polite"></section>
+      <section id="view-pr" data-view-only="pr"></section>
+      <section id="view-ask" data-view-only="ask"></section>
+    </main>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js" defer></script>
+<script type="module" src="/static/js/main.js"></script>
+</body>
+</html>

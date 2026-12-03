@@ -58,21 +58,19 @@ def _cmd_ask(args: argparse.Namespace) -> int:
 
 
 def _cmd_ui(args: argparse.Namespace) -> int:
-    import subprocess
+    import uvicorn
 
-    app = Path(__file__).with_name("ui_app.py")
+    from .web_app import create_app
+
     if not Path(args.store).is_file():
         raise FileNotFoundError(f"{args.store} not found — run `lineage-copilot ingest` first")
-    # headless: no first-run email prompt on stdin, no telemetry; local-only address
-    cmd = [sys.executable, "-m", "streamlit", "run", str(app), "--server.headless", "true",
-           "--server.address", "localhost", "--server.port", str(args.port),
-           "--browser.gatherUsageStats", "false", "--",
-           "--store", args.store, "--artifacts", args.artifacts, "--repo-root", args.repo_root]
+    app = create_app(args.store, args.artifacts, args.repo_root)
     print(f"Lineage Copilot UI → http://localhost:{args.port}  (Ctrl+C to stop)", flush=True)
     try:
-        return subprocess.call(cmd)
-    except KeyboardInterrupt:
-        return 130
+        uvicorn.run(app, host="127.0.0.1", port=args.port, log_level="warning")  # local-only address
+    finally:
+        app.state.worker.close()  # release the Relate store while the interpreter is still alive
+    return 0
 
 
 def _cmd_pr_impact(args: argparse.Namespace) -> int:
@@ -131,7 +129,7 @@ def main(argv: list[str] | None = None) -> int:
     p_pr.add_argument("--out", help="write the report here instead of stdout")
     p_pr.set_defaults(func=_cmd_pr_impact)
 
-    p_ui = sub.add_parser("ui", help="Streamlit UI on http://localhost:8501 (impact graph, PR diff, ask)")
+    p_ui = sub.add_parser("ui", help="web UI on http://localhost:8501 (impact graph, PR check, ask)")
     p_ui.add_argument("--store", default=str(DEFAULT_STORE), help=store_help)
     p_ui.add_argument("--artifacts", default=str(DEFAULT_DBT_ARTIFACTS),
                       help="dbt target dir with manifest.json + catalog.json")
