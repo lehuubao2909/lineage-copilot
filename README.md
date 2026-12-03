@@ -66,7 +66,7 @@ Relate features the project relies on:
 Requirements: macOS or Linux, [uv](https://docs.astral.sh/uv/), Python 3.12+ (uv installs it). No database server.
 
 ```bash
-git clone <this repo> && cd lineage-copilot
+git clone https://github.com/lehuubao2909/lineage-copilot.git && cd lineage-copilot
 uv sync                       # installs relate-db, sqlglot, fastapi, anthropic, mcp…
 ```
 
